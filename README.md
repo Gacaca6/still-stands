@@ -2,7 +2,7 @@
 
 **When a medical study is withdrawn, Still Stands finds every AI answer that used it, works the answer out again, and shows what changed and why.**
 
-[Try it now](https://gacaca6.github.io/still-stands/) (nothing to install) · [Run it yourself in Codespaces](https://codespaces.new/Gacaca6/still-stands) · Challenge 7, Show Your Work
+[Try it now](https://gacaca6.github.io/still-stands/) (nothing to install) · [Watch the demo](https://youtu.be/ED7fuf8OtzI) (under 3 minutes) · [Run it yourself in Codespaces](https://codespaces.new/Gacaca6/still-stands) · Challenge 7, Show Your Work
 
 ![The answer about twin pregnancies, before and after the withdrawal](docs/changed.png)
 
