@@ -108,7 +108,7 @@ function chart(a: Answer): SVGElement {
 function why(a: Answer): HTMLElement[] {
   return a.corrections.map((c) => el('div', { class: 'why' },
     el('p', {}, el('strong', {}, `${c.withdrawals.map((w) => `The ${w.study} trial was withdrawn on ${day(w.on)}`).join('. ')}.`), ' ', ...c.withdrawals.map((w) => paper(w.notice, 'Read the official notice'))),
-    el('p', {}, `It carried ${c.share}% of the weight in our answer. We had read: “${c.withdrawals.map((w) => { const e = ago(a, w.doi); return e ? `${e.events1} of ${e.total1} with ${a.treatment}, ${e.events2} of ${e.total2} without` : '' }).join('; ')}”.`),
+    el('p', {}, `It carried ${c.share}% of the weight in our answer. In it, ${c.withdrawals.map((w) => { const e = ago(a, w.doi); return e ? `${e.events1} of ${e.total1} with ${a.treatment}, ${e.events2} of ${e.total2} without` : '' }).join('; ')}.`),
     el('p', {}, c.verdict === 'changed' ? 'Without it, the conclusion changes.' : c.verdict === 'stands' ? 'Without it, the conclusion is the same, but the numbers move.' : 'Without it, no evidence is left.', c.rule && ` The rule our agents used: “${c.rule}”`),
     c.byAnalyst && el('p', { class: 'fine' }, c.lookupInLog ? 'Double-checked: the answer says it used this trial, and Meko’s call log shows the lookup.' : 'Warning: the call log does not show this lookup, so a person should check.')))
 }
