@@ -15,8 +15,17 @@ jobs:
       - run: npm run typecheck
       - name: All tests, against a real Meko
         run: bash start.sh test
+  new-user:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Start it as the README says, then use it
+        run: bash tools/visit.sh
   site:
-    needs: test
+    needs: [test, new-user]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions: { pages: write, id-token: write, contents: read }
