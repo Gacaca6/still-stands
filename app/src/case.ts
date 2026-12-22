@@ -13,6 +13,6 @@ const load = <T>(path: string) => JSON.parse(readFileSync(new URL(`../data/${pat
 export const loadCase = (id: string) => load<Case>(`cases/${id}.json`)
 export const loadCases = () => ['twins', 'ivermectin'].map(loadCase)
 
-/** What the Reader made of each row in a real run, so a new workspace needn't wait minutes for the model. */
-export interface Reading { row: string; counts: { events1: number; total1: number; events2: number; total2: number }; model: string; on: string }
+/** What the Reader made of each row in a real run, so a new workspace needn't wait minutes for the model. `misread` keeps the readings the check refused. */
+export interface Reading { row: string; counts: { events1: number; total1: number; events2: number; total2: number }; model: string; on: string; misread?: Reading['counts'][] }
 export const loadReadings = () => load<Record<string, Reading>>('readings.json')

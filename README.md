@@ -34,7 +34,7 @@ The agents never talk to each other. They only share a Meko datapack.
 | Corrector | Traces a withdrawn paper to every answer that used it, and works each one out again. |
 | Checker | Checks the papers behind an answer that someone pastes in. |
 
-The AI never does the arithmetic and never writes a conclusion. In the run you see on the page it misread one trial of 18 (Fonseca, 9/13 instead of 3/11). The check caught it, and the second reading was right.
+The AI never does the arithmetic and never writes a conclusion. In the run you see on the page it misread one trial of 18 (Fonseca, 9/13 instead of 3/11). The check caught it, the second reading was right, and the audit trail shows both.
 
 ## How it uses Meko
 

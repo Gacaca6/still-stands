@@ -25,17 +25,19 @@ export async function reader(meko: Meko, pack: string, c: Case, recorded?: Recor
     const row = earlier?.row ?? rows.find((r) => r.startsWith(`${t.study} `))
     if (!row) { refused.push(`${t.study}: no row in the source`); continue }
     const model = earlier?.model ?? MODEL
+    const saved = earlier && [...(earlier.misread ?? []), earlier.counts], wrong: Counts[] = []
     let read: Counts, problem: string | null
     for (let attempt = 1; ; attempt++) {
-      read = earlier?.counts ?? await askJson<Counts>(prompt(c, row), SCHEMA, attempt)
+      read = saved ? saved[attempt - 1] : await askJson<Counts>(prompt(c, row), SCHEMA, attempt)
       problem = whyNot(row, read)
       if (!problem) break
-      await space.decide(`What does the source say about the ${t.study} trial?`, 'Not saved', `The model's reading failed the check against the source: ${problem}.`, ['read the row', 'check every number against the row', 'refuse it'])
+      await space.decide(`What does the source say about the ${t.study} trial?`, 'Not saved', `The model's reading failed the check against the source: ${problem}.`, ['read the row', 'check every number against the row', 'refuse it and read again'])
       misread.push(`${t.study}: ${problem}`)
-      if (earlier || attempt === TRIES) break
+      wrong.push(read)
+      if (attempt === (saved?.length ?? TRIES)) break
     }
     if (problem) { refused.push(`${t.study}: ${problem}`); continue }
-    readings[t.doi] = { row, counts: read, model, on: earlier?.on ?? new Date().toISOString().slice(0, 10) }
+    readings[t.doi] = { row, counts: read, model, on: earlier?.on ?? new Date().toISOString().slice(0, 10), ...(wrong.length && { misread: wrong }) }
     const text = `${t.study}: ${read.events1} of ${read.total1} had the outcome (${c.outcome}) with ${c.treatment}, and ${read.events2} of ${read.total2} without it.`
     await space.remember(text, { kind: 'finding', case: c.id, doi: t.doi, study: t.study, bias: t.bias, ...read, quote: row, read_from: c.source.doi, read_where: c.source.where, model, read_on: readings[t.doi].on })
     await space.decide(`What does the source say about the ${t.study} trial?`, text, `Every number was found in the source row: "${row}". Read by ${model} on ${readings[t.doi].on}.`, ['read the row', 'check every number against the row', 'save it with its source'])

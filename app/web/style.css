@@ -61,7 +61,7 @@ textarea::placeholder{color:#5f6e7a}
 .sources{list-style:none;padding:0;margin:1rem 0 0}.sources li{border-top:1px solid var(--line);padding:.8rem 0;display:grid;gap:.2rem;overflow-wrap:anywhere}
 .filters{display:flex;flex-wrap:wrap;gap:.4rem;flex:1 1 20rem}.filters button{min-height:44px;padding:.4rem .9rem;font-size:.95rem;border-color:#9fb0bd;background:transparent;color:var(--ink)}.filters button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
 .decisions{list-style:none;padding:0;margin:1.2rem 0;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-.decisions li+li{border-top:1px solid var(--line)}
+.decisions>li+li{border-top:1px solid var(--line)}
 .decisions details{border:0;margin:0}.decisions summary{display:grid;grid-template-columns:2.2rem 6.2rem 1fr;gap:.6rem;padding:.8rem 1.1rem;font-weight:400;list-style:none}
 .decisions summary::-webkit-details-marker{display:none}.decisions summary b{font-weight:600}.decisions summary .out{color:var(--soft);display:block}
 .decisions .num{color:var(--soft);font-variant-numeric:tabular-nums}.decisions .body{padding:0 1.1rem 1rem 9.9rem}.decisions .body ol{margin:.3rem 0;padding-left:1.2rem}

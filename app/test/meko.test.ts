@@ -83,7 +83,8 @@ test('the whole story: three withdrawals, one at a time', { skip }, async () => 
   assert.equal(twins.evidence.filter((e) => e.withdrawn).length, 2) // withdrawn findings are kept, not deleted
   assert.equal(s.clock, '2024-07-24'); assert.ok(s.allClear); assert.equal(s.lessons, 8)
   assert.deepEqual(s.decisions.filter((d) => !d.reasoning || !d.plan.length), [])
-  assert.equal(s.decisions.filter((d) => d.agent === 'reader').length, 18); assert.equal(s.decisions.filter((d) => d.agent === 'analyst').length, 3)
+  assert.equal(s.decisions.filter((d) => d.agent === 'reader').length, 19)
+  assert.ok(s.decisions.some((d) => d.output === 'Not saved' && /9\/13/.test(d.reasoning)), 'the refused reading stays in the trail'); assert.equal(s.decisions.filter((d) => d.agent === 'analyst').length, 3)
   assert.ok(s.decisions.length >= 25, `only ${s.decisions.length}: ${s.decisions.map((d) => d.agent)}`)
   assert.ok(s.decisions.some((d) => d.agent === 'analyst' && d.lookups.some((l) => l.found === 12)), 'the trace shows what the Analyst looked up')
 })
