@@ -5,6 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 VERSION=1.20261215.0
 HOME_DIR=${MEKO_APP:-$HOME/meko-app}
+mkdir -p "$HOME_DIR"
 node -e 'process.exit(+process.versions.node.split(".")[0] >= 24 ? 0 : 1)' 2>/dev/null || { echo "Still Stands needs Node 24 or newer: https://nodejs.org"; exit 1; }
 find_meko() { find "$HOME_DIR" -type f -name meko -perm -u+x 2>/dev/null | head -1; }
 MEKO=$(find_meko)
@@ -20,7 +21,7 @@ if [ -z "$MEKO" ]; then
   curl -fsSL --retry 3 -o "$T/$F" "$URL/$F"
   curl -fsSL --retry 3 -o "$T/SHA256SUMS" "$URL/SHA256SUMS"
   (cd "$T" && grep " .*$F\$" SHA256SUMS | (sha256sum -c - 2>/dev/null || shasum -a 256 -c -))
-  mkdir -p "$HOME_DIR" && tar xzf "$T/$F" -C "$HOME_DIR" && rm -rf "$T"
+  tar xzf "$T/$F" -C "$HOME_DIR" && rm -rf "$T"
   MEKO=$(find_meko)
 fi
 mkdir -p ~/.meko
