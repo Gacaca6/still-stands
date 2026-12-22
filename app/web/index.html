@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Still Stands: find AI answers built on withdrawn studies</title>
+<meta name="description" content="When a medical study is withdrawn, Still Stands finds every AI answer that used it, works the answer out again and shows what changed.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="live">
+<a class="skip" href="#case">Skip to the main content</a>
+<header class="top"><a class="brand" href="#top"><img src="icon.svg" alt="" width="28" height="28">Still Stands</a>
+<nav aria-label="Sections"><a href="#case">Real case</a><a href="#check">Check an answer</a><a href="#audit">Audit trail</a></nav></header>
+<main id="top">
+<section class="hero">
+  <h1><span>The study was withdrawn.</span> <span>The AI answer wasn’t.</span></h1>
+  <p class="lede">Medical studies get withdrawn, sometimes years after they are published. AI answers built on them carry on as if nothing happened. Still Stands traces each answer back to its papers, works it out again without the withdrawn ones, and shows you what changed.</p>
+  <div class="row"><a class="button" href="#case">Follow a real case</a><a class="button quiet" href="#check">Check an answer you have</a></div>
+  <p class="fact">847 published reviews had used withdrawn trials in their calculations. <a href="https://doi.org/10.1136/bmj-2024-082068">BMJ, 2025</a></p>
+</section>
+
+<section id="case" tabindex="-1">
+  <h2>Follow a real case</h2>
+  <p class="intro">Our agents read two real reviews and answered three questions. Both reviews used trials that were later withdrawn. Bring in the withdrawals one at a time and watch what happens to the answers.</p>
+  <div class="control">
+    <div><p class="now" id="now">Loading the answers…</p><p class="said" id="said" role="status"></p></div>
+    <div class="row"><button id="next" disabled>Show the next withdrawal</button><button id="restart" class="quiet" hidden>Start again</button></div>
+  </div>
+  <p class="error" id="case-error" role="alert" hidden></p>
+  <div id="answers" class="answers" aria-busy="true"></div>
+</section>
+
+<section id="check" tabindex="-1">
+  <h2>Check an answer you have</h2>
+  <p class="intro">Paste an answer from any AI tool, with the links or DOIs it cites. We look up every paper in the official records and tell you which ones have been withdrawn.</p>
+  <form id="check-form">
+    <label for="text">The answer, with its sources</label>
+    <textarea id="text" rows="7" aria-describedby="text-help" placeholder="Paste the answer here. DOIs, PubMed links and PMC links all work."></textarea>
+    <p class="help" id="text-help">Please leave out names and patient details.</p>
+    <div class="row"><button type="submit" id="check-button">Check the sources</button><button type="button" class="quiet" id="sample">Try an example</button></div>
+    <p class="error" id="check-error" role="alert" hidden></p>
+  </form>
+  <div id="checks" aria-live="polite"></div>
+</section>
+
+<section id="audit" tabindex="-1">
+  <h2>Audit trail</h2>
+  <p class="intro">Every decision each agent made, why, and the steps it took. All of it is read back from the agents’ shared memory in Meko.</p>
+  <div class="row"><div class="filters" id="filters" role="group" aria-label="Show decisions by"></div><button class="quiet" id="report" disabled>Open the audit report</button></div>
+  <ol id="decisions" class="decisions"></ol>
+</section>
+</main>
+<footer>
+  <p><strong>This is not medical advice.</strong> It shows how evidence changes, using published figures. Talk to a clinician about your own care.</p>
+  <p id="mode-note"></p>
+  <p>Withdrawal records: <a href="https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/">Crossref and Retraction Watch</a>. Paper details: <a href="https://europepmc.org/">Europe PMC</a>. Shared memory: <a href="https://github.com/yugabyte/meko">Meko</a>. Code: <a href="https://github.com/Gacaca6/still-stands">GitHub</a>.</p>
+</footer>
+<noscript><p class="error">This page needs JavaScript to show the answers.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

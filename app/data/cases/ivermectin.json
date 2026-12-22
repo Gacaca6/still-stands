@@ -1,0 +1,164 @@
+{
+ "id": "ivermectin",
+ "treatment": "ivermectin",
+ "outcome": "deaths",
+ "measure": "RR",
+ "model": "random-iv",
+ "source": {
+  "doi": "10.1093/ofid/ofab645",
+  "pmcid": "PMC8774052",
+  "where": "Table 1",
+  "title": "Ivermectin for COVID-19: Addressing Potential Bias and Medical Fraud",
+  "year": 2022,
+  "prompt": "Columns: Study | Risk of Bias | Sample Size | Ivermectin Arm (deaths/total) | Control Arm (deaths/total)"
+ },
+ "note": "This table was published after the withdrawal, so this case is a replay with the clock set back.",
+ "trials": [
+  {
+   "study": "Lopez-Medina",
+   "doi": "10.1001/jama.2021.3071",
+   "bias": "low",
+   "key": [
+    0,
+    200,
+    1,
+    198
+   ]
+  },
+  {
+   "study": "Fonseca",
+   "doi": "10.1080/20477724.2021.1890887",
+   "bias": "low",
+   "key": [
+    12,
+    53,
+    25,
+    115
+   ]
+  },
+  {
+   "study": "Zoni",
+   "doi": "10.1186/s12879-021-06348-5",
+   "bias": "low",
+   "key": [
+    4,
+    250,
+    3,
+    251
+   ]
+  },
+  {
+   "study": "Kirti",
+   "doi": "10.18433/jpps32105",
+   "bias": "low",
+   "key": [
+    0,
+    55,
+    4,
+    57
+   ]
+  },
+  {
+   "study": "Rezai",
+   "doi": "10.1016/j.clinthera.2021.04.007",
+   "bias": "some",
+   "key": [
+    1,
+    35,
+    0,
+    34
+   ]
+  },
+  {
+   "study": "Abd-Elsalam",
+   "doi": "10.1002/jmv.27122",
+   "bias": "some",
+   "key": [
+    3,
+    82,
+    4,
+    82
+   ]
+  },
+  {
+   "study": "Gonzalez",
+   "doi": "10.1101/2021.02.18.21252037",
+   "bias": "some",
+   "key": [
+    5,
+    36,
+    6,
+    37
+   ]
+  },
+  {
+   "study": "Mahmud",
+   "doi": "10.1177/03000605211013550",
+   "bias": "some",
+   "key": [
+    0,
+    183,
+    3,
+    180
+   ]
+  },
+  {
+   "study": "Niaee",
+   "doi": "10.4103/1995-7645.318304",
+   "bias": "high",
+   "key": [
+    4,
+    120,
+    11,
+    60
+   ]
+  },
+  {
+   "study": "Hashim",
+   "doi": "10.1101/2020.10.26.20219345",
+   "bias": "high",
+   "key": [
+    2,
+    70,
+    6,
+    70
+   ]
+  },
+  {
+   "study": "Okumus",
+   "doi": "10.1186/s12879-021-06104-9",
+   "bias": "high",
+   "key": [
+    6,
+    30,
+    9,
+    30
+   ]
+  },
+  {
+   "study": "Elgazzar",
+   "doi": "10.21203/rs.3.rs-100956/v1",
+   "bias": "fraud",
+   "key": [
+    2,
+    200,
+    24,
+    200
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "id": "all",
+   "text": "Does ivermectin reduce deaths in people with COVID-19?",
+   "where": {}
+  },
+  {
+   "id": "low-risk",
+   "text": "Does ivermectin reduce deaths in people with COVID-19, using only the trials at low risk of bias?",
+   "where": {
+    "bias": "low"
+   }
+  }
+ ]
+}

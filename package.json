@@ -1,0 +1,16 @@
+{
+  "name": "still-stands",
+  "version": "1.0.0",
+  "description": "Finds AI answers built on withdrawn medical studies, works them out again and shows what changed.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "bash start.sh",
+    "test": "node --test \"app/test/*.test.ts\"",
+    "typecheck": "tsc -p .",
+    "site": "node tools/build-site.ts site"
+  },
+  "devDependencies": { "@types/node": "^24.0.0", "typescript": "^5.9.0" }
+}

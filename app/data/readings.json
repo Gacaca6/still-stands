@@ -1,0 +1,200 @@
+{
+ "10.1056/nejmoa067815": {
+  "row": "Fonseca (2007) | 3/11 | 7/13 | 9.9 | 0.51 (0.17-1.50)",
+  "counts": {
+   "events1": 3,
+   "total1": 11,
+   "events2": 7,
+   "total2": 13
+  },
+  "model": "qwen2.5:1.5b",
+  "on": "2026-12-22"
+ },
+ "10.1002/uog.9093": {
+  "row": "Rode (2011) | 3/7 | 5/14 | 5.2 | 1.20 (0.40-3.63)",
+  "counts": {
+   "events1": 3,
+   "total1": 7,
+   "events2": 5,
+   "total2": 14
+  },
+  "model": "qwen2.5:1.5b",
+  "on": "2026-12-22"
+ },
+ "10.1007/s00404-009-1351-2": {
+  "row": "Cetingoz (2011) | 1/5 | 1/2 | 2.2 | 0.40 (0.04-3.74)",
+  "counts": {
+   "events1": 1,
+   "total1": 5,
+   "events2": 1,
+   "total2": 2
+  },
+  "model": "qwen2.5:1.5b",
+  "on": "2026-12-22"
+ },
+ "10.1111/j.1471-0528.2012.03448.x": {
+  "row": "Serra (2013) | 3/5 | 1/1 | 3.5 | 0.78 (0.27-2.22)",
+  "counts": {
+   "events1": 3,
+   "total1": 5,
+   "events2": 1,
+   "total2": 1
+  },
+  "model": "qwen2.5:1.5b",
+  "on": "2026-12-22"
+ },
+ "10.1016/j.ajog.2015.02.021": {
+  "row": "Brizot (2015) | 9/15 | 4/6 | 8.8 | 0.90 (0.45-1.81)",
+  "counts": {
+   "events1": 9,
+   "total1": 15,
+   "events2": 4,
+   "total2": 6
+  },
+  "model": "qwen2.5:1.5b",
+  "on": "2026-12-22"
+ },
+ "10.1007/s00404-015-3767-1": {
+  "row": "El-Refaie (2016) | 31/116 | 44/108 | 70.4 | 0.66 (0.45-0.96)",
+  "counts": {
+   "events1": 31,
+   "total1": 116,
+   "events2": 44,
+   "total2": 108
+  },
+  "model": "qwen2.5:1.5b",
+  "on": "2026-12-22"
+ },
+ "10.1001/jama.2021.3071": {
+  "row": "Lopez-Medina et al. | Low risk | 398 | 0/200 | 1/198",
+  "counts": {
+   "events1": 0,
+   "total1": 200,
+   "events2": 1,
+   "total2": 198
+  },
+  "model": "qwen2.5:1.5b",
+  "on": "2026-12-22"
+ },
+ "10.1080/20477724.2021.1890887": {
+  "row": "Fonseca et al. | Low risk | 168 | 12/53 | 25/115",
+  "counts": {
+   "events1": 12,
+   "total1": 53,
+   "events2": 25,
+   "total2": 115
+  },
+  "model": "qwen2.5:1.5b",
+  "on": "2026-12-22"
+ },
+ "10.1186/s12879-021-06348-5": {
+  "row": "Zoni et al. | Low risk | 501 | 4/250 | 3/251",
+  "counts": {
+   "events1": 4,
+   "total1": 250,
+   "events2": 3,
+   "total2": 251
+  },
+  "model": "qwen2.5:1.5b",
+  "on": "2026-12-22"
+ },
+ "10.18433/jpps32105": {
+  "row": "Kirti et al. | Low risk | 112 | 0/55 | 4/57",
+  "counts": {
+   "events1": 0,
+   "total1": 55,
+   "events2": 4,
+   "total2": 57
+  },
+  "model": "qwen2.5:1.5b",
+  "on": "2026-12-22"
+ },
+ "10.1016/j.clinthera.2021.04.007": {
+  "row": "Rezai et al. | Some concerns | 69 | 1/35 | 0/34",
+  "counts": {
+   "events1": 1,
+   "total1": 35,
+   "events2": 0,
+   "total2": 34
+  },
+  "model": "qwen2.5:1.5b",
+  "on": "2026-12-22"
+ },
+ "10.1002/jmv.27122": {
+  "row": "Abd-Elsalam et al. | Some concerns | 164 | 3/82 | 4/82",
+  "counts": {
+   "events1": 3,
+   "total1": 82,
+   "events2": 4,
+   "total2": 82
+  },
+  "model": "qwen2.5:1.5b",
+  "on": "2026-12-22"
+ },
+ "10.1101/2021.02.18.21252037": {
+  "row": "Gonzalez et al. | Some concerns | 73 | 5/36 | 6/37",
+  "counts": {
+   "events1": 5,
+   "total1": 36,
+   "events2": 6,
+   "total2": 37
+  },
+  "model": "qwen2.5:1.5b",
+  "on": "2026-12-22"
+ },
+ "10.1177/03000605211013550": {
+  "row": "Mahmud et al. | Some concerns | 363 | 0/183 | 3/180",
+  "counts": {
+   "events1": 0,
+   "total1": 183,
+   "events2": 3,
+   "total2": 180
+  },
+  "model": "qwen2.5:1.5b",
+  "on": "2026-12-22"
+ },
+ "10.4103/1995-7645.318304": {
+  "row": "Niaee et al. | High risk | 180 | 4/120 | 11/60",
+  "counts": {
+   "events1": 4,
+   "total1": 120,
+   "events2": 11,
+   "total2": 60
+  },
+  "model": "qwen2.5:1.5b",
+  "on": "2026-12-22"
+ },
+ "10.1101/2020.10.26.20219345": {
+  "row": "Hashim et al. | High risk | 140 | 2/70 | 6/70",
+  "counts": {
+   "events1": 2,
+   "total1": 70,
+   "events2": 6,
+   "total2": 70
+  },
+  "model": "qwen2.5:1.5b",
+  "on": "2026-12-22"
+ },
+ "10.1186/s12879-021-06104-9": {
+  "row": "Okumus et al. | High risk | 60 | 6/30 | 9/30",
+  "counts": {
+   "events1": 6,
+   "total1": 30,
+   "events2": 9,
+   "total2": 30
+  },
+  "model": "qwen2.5:1.5b",
+  "on": "2026-12-22"
+ },
+ "10.21203/rs.3.rs-100956/v1": {
+  "row": "Elgazzar et al. | Apparent fraud | 400 | 2/200 | 24/200",
+  "counts": {
+   "events1": 2,
+   "total1": 200,
+   "events2": 24,
+   "total2": 200
+  },
+  "model": "qwen2.5:1.5b",
+  "on": "2026-12-22"
+ }
+}

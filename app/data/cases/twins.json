@@ -1,0 +1,99 @@
+{
+ "id": "twins",
+ "treatment": "vaginal progesterone",
+ "outcome": "births before 33 weeks",
+ "measure": "RR",
+ "model": "fixed-mh",
+ "source": {
+  "doi": "10.1002/uog.17397",
+  "pmcid": "PMC5396280",
+  "where": "Figure 3",
+  "title": "Vaginal progesterone decreases preterm birth and neonatal morbidity and mortality in women with a twin gestation and a short cervix",
+  "year": 2017,
+  "prompt": "Columns: Study | Vaginal progesterone (n/N) | Placebo/no treatment (n/N) | Weight % | Relative risk (95% CI)",
+  "rows": [
+   "Fonseca (2007) | 3/11 | 7/13 | 9.9 | 0.51 (0.17-1.50)",
+   "Rode (2011) | 3/7 | 5/14 | 5.2 | 1.20 (0.40-3.63)",
+   "Cetingoz (2011) | 1/5 | 1/2 | 2.2 | 0.40 (0.04-3.74)",
+   "Serra (2013) | 3/5 | 1/1 | 3.5 | 0.78 (0.27-2.22)",
+   "Brizot (2015) | 9/15 | 4/6 | 8.8 | 0.90 (0.45-1.81)",
+   "El-Refaie (2016) | 31/116 | 44/108 | 70.4 | 0.66 (0.45-0.96)"
+  ]
+ },
+ "note": "Figure 3 is a picture, so its rows were typed out. Our combined result and weights match the printed ones.",
+ "trials": [
+  {
+   "study": "Fonseca",
+   "doi": "10.1056/nejmoa067815",
+   "bias": "not graded here",
+   "key": [
+    3,
+    11,
+    7,
+    13
+   ]
+  },
+  {
+   "study": "Rode",
+   "doi": "10.1002/uog.9093",
+   "bias": "not graded here",
+   "key": [
+    3,
+    7,
+    5,
+    14
+   ]
+  },
+  {
+   "study": "Cetingoz",
+   "doi": "10.1007/s00404-009-1351-2",
+   "bias": "not graded here",
+   "key": [
+    1,
+    5,
+    1,
+    2
+   ]
+  },
+  {
+   "study": "Serra",
+   "doi": "10.1111/j.1471-0528.2012.03448.x",
+   "bias": "not graded here",
+   "key": [
+    3,
+    5,
+    1,
+    1
+   ]
+  },
+  {
+   "study": "Brizot",
+   "doi": "10.1016/j.ajog.2015.02.021",
+   "bias": "not graded here",
+   "key": [
+    9,
+    15,
+    4,
+    6
+   ]
+  },
+  {
+   "study": "El-Refaie",
+   "doi": "10.1007/s00404-015-3767-1",
+   "bias": "not graded here",
+   "key": [
+    31,
+    116,
+    44,
+    108
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "id": "all",
+   "text": "Does vaginal progesterone prevent early birth in twin pregnancies with a short cervix?",
+   "where": {}
+  }
+ ]
+}

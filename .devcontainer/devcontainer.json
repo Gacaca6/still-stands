@@ -1,0 +1,7 @@
+{
+  "name": "Still Stands",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
+  "forwardPorts": [8080],
+  "portsAttributes": { "8080": { "label": "Still Stands", "onAutoForward": "openBrowser" }, "7777": { "label": "Meko", "onAutoForward": "ignore" } },
+  "postAttachCommand": "bash start.sh"
+}
