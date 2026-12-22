@@ -90,7 +90,7 @@ test('the whole story: three withdrawals, one at a time', { skip }, async () => 
 
 test('a pasted answer: a lesson shared by the Watcher is used before any lookup', { skip }, async () => {
   const asked: string[] = []
-  const get = async (url: string) => { asked.push(url); return new Response(JSON.stringify({ message: { items: [{ DOI: '10.1002/uog.9093', title: ['PREDICT'] }] } })) }
+  const get = async (url: string) => { asked.push(url); return new Response(JSON.stringify({ message: { DOI: '10.1002/uog.9093', title: ['PREDICT'] } })) }
   const out = await checker(new Meko(), pack, 'It works (https://doi.org/10.1007/s00404-015-3767-1, https://doi.org/10.1002/uog.9093).', get)
   assert.deepEqual(out.sources.map((s) => [s.status, !!s.fromMemory, s.on ?? null]), [['withdrawn', true, '2021-07-27'], ['clear', false, null]])
   assert.equal(out.sources[0].title, '10.1007/s00404-015-3767-1') // the title the Watcher saved with the lesson

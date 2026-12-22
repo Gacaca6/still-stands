@@ -62,13 +62,22 @@ test('a very long hostile text is handled quickly', () => {
 const page = (items: object[]) => new Response(JSON.stringify({ message: { items } }))
 test('each source gets the right status, and shared lessons save a lookup', async () => {
   const asked: string[] = []
-  const get = async (url: string) => { asked.push(decodeURIComponent(url)); return page([{ DOI: '10.1/GONE', title: ['<i>Gone</i>'], 'updated-by': [update('retraction', 2021, 1, 2)] }, { DOI: '10.1/worry', title: ['W'], 'updated-by': [update('expression_of_concern', 2020, 1, 1)] }, { DOI: '10.1/fine', title: ['F'] }]) }
+  const get = async (url: string) => { asked.push(decodeURIComponent(url)); const all = [{ DOI: '10.1/GONE', title: ['<i>Gone</i>'], 'updated-by': [update('retraction', 2021, 1, 2)] }, { DOI: '10.1/worry', title: ['W'], 'updated-by': [update('expression_of_concern', 2020, 1, 1)] }, { DOI: '10.1/fine', title: ['F'] }]
+    const hit = all.find((x) => decodeURIComponent(url).endsWith(x.DOI.toLowerCase()))
+    if (!hit) throw new Error('api.crossref.org: HTTP 404')
+    return new Response(JSON.stringify({ message: hit })) }
   const refs = ['10.1/gone', '10.1/worry', '10.1/fine', '10.1/none', '10.1/known'].map((d) => ({ doi: d }))
   const out = await checkRefs(refs, get, async (d) => (d === '10.1/known' ? { on: '2020-02-02', notice: 'x', source: 'm' } : null))
   assert.deepEqual(out.map((s) => s.status), ['withdrawn', 'concern', 'clear', 'unknown', 'withdrawn'])
   assert.equal(out[0].title, 'Gone'); assert.equal(out[4].fromMemory, true)
   assert.ok(!asked.join().includes('known'))
   assert.match(verdictOn(out), /^2 of 5 papers.*have been withdrawn/); assert.match(verdictOn(out), /could not find 1 paper /)
+})
+test('a long list is asked for in groups', async () => {
+  const urls: string[] = []
+  const dois = Array.from({ length: 33 }, (_, i) => `10.1234/p${i}`)
+  const out = await crossref(dois, async (url) => { urls.push(url); return page([...url.matchAll(/doi:([^,]+)/g)].map((m) => ({ DOI: decodeURIComponent(m[1]) }))) })
+  assert.equal(urls.length, 2); assert.equal(out.size, 33)
 })
 test('a verdict never says an answer is right', () => {
   const s = (status: 'clear' | 'unknown' | 'concern') => [{ cited: 'a', doi: 'a', title: null, status }]

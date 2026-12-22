@@ -45,10 +45,13 @@ function firstOf(all: Update[], types: string[], asOf = '9999'): Notice | null {
 
 const plain = (s: string) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
 
+const FEW = 10
+
 /** Official Crossref records for many DOIs at once. A DOI that Crossref doesn't hold is left out. */
 export async function crossref(dois: string[], get: Fetch): Promise<Map<string, Record_>> {
   const out = new Map<string, Record_>()
-  const simple = dois.filter((d) => !d.includes(',')), odd = dois.filter((d) => d.includes(','))
+  // Crossref answers for one paper in under a second and for a list in up to ten, so a short list is asked one by one.
+  const odd = dois.filter((d) => dois.length <= FEW || d.includes(',')), simple = dois.filter((d) => !odd.includes(d))
   const keep = (m: { DOI: string; title?: string[]; 'updated-by'?: Update[] }) =>
     out.set(m.DOI.toLowerCase(), { doi: m.DOI.toLowerCase(), title: plain(m.title?.[0] ?? m.DOI), updates: m['updated-by'] ?? [] })
   for (let i = 0; i < simple.length; i += 20) {
@@ -56,10 +59,11 @@ export async function crossref(dois: string[], get: Fetch): Promise<Map<string, 
     const url = `https://api.crossref.org/works?rows=${part.length}&select=DOI,title,updated-by&filter=${part.map((d) => `doi:${encodeURIComponent(d)}`).join(',')}`
     ;((await (await get(url)).json()) as { message: { items: never[] } }).message.items.forEach(keep)
   }
-  for (const d of odd) {
+  const one = async (d: string) => {
     try { keep(((await (await get(`https://api.crossref.org/works/${encodeURIComponent(d)}`)).json()) as { message: never }).message) }
-    catch (e) { if (!/404/.test((e as Error).message)) throw e }
+    catch (e) { if (!/HTTP 404/.test((e as Error).message)) throw e }
   }
+  for (let i = 0; i < odd.length; i += 2) await Promise.all(odd.slice(i, i + 2).map(one))
   return out
 }
 

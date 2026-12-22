@@ -63,7 +63,7 @@ function recorded(): Backend {
       if (!refs.length) throw new Error('We found no papers in that text. Include the DOI, PubMed or PMC links the answer cites.')
       if (refs.length > 40) throw new Error(`That text cites ${refs.length} papers. Check up to 40 at a time.`)
       let sources: Source[]
-      try { sources = await checkRefs(refs, (url) => patientFetch(url, 1000, 3)) }
+      try { sources = await checkRefs(refs, (url) => patientFetch(url, 700, 5)) }
       catch { throw new Error('The official records did not answer. Wait a moment and try again.') }
       checks = [{ at: new Date().toISOString(), text, verdict: verdictOn(sources), sources }, ...checks]
       return now()
