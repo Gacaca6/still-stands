@@ -50,9 +50,8 @@ function recorded(): Backend {
   const self: Backend = {
     note: '',
     start: async () => {
-      const reply = await fetch('recorded.json')
-      if (!reply.ok) throw new Error('The recorded run did not load. Refresh the page to try again.')
-      run = await reply.json()
+      try { run = await (await patientFetch(new URL('recorded.json', location.href).href, 700, 5)).json() }
+      catch { throw new Error('The recorded run did not load. Check your connection and try again.') }
       self.note = `This page replays a real run of the agents, recorded on ${day(run.on)}. Checking your own answer is live: your browser asks the official records directly, and the text you paste stays on your device. To run the agents yourself, open the project on GitHub.`
       return now()
     },

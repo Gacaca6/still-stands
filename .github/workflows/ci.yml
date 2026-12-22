@@ -24,8 +24,15 @@ jobs:
         with: { node-version: 24 }
       - name: Start it as the README says, then use it
         run: bash tools/visit.sh
+  codespace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: The same, inside the image that Codespaces uses
+        run: docker run --rm --user node -v "$PWD:/workspace" -w /workspace "$(python3 -c 'import json; print(json.load(open(".devcontainer/devcontainer.json"))["image"])')" bash tools/visit.sh
   site:
-    needs: [test, new-user]
+    needs: [test, new-user, codespace]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions: { pages: write, id-token: write, contents: read }

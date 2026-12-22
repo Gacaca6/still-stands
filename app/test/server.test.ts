@@ -58,7 +58,7 @@ test('bad requests get a clear answer and never a crash', { skip }, async () => 
 })
 
 test('the page and its files load with safe headers', { skip }, async () => {
-  for (const f of ['', 'style.css', 'app.js', 'refs.js', 'report.js', 'fetch.js', 'icon.svg', 'sans.woff2', 'serif.woff2']) assert.equal((await fetch(`${base}/${f}`)).status, 200, f)
+  for (const f of ['', 'style.css', 'app.js', 'start.js', 'refs.js', 'report.js', 'fetch.js', 'icon.svg', 'sans.woff2', 'serif.woff2']) assert.equal((await fetch(`${base}/${f}`)).status, 200, f)
   assert.match((await fetch(base)).headers.get('content-security-policy') ?? '', /default-src 'self'/)
 })
 

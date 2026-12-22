@@ -5,7 +5,7 @@ const root = new URL('../', import.meta.url)
 const TYPES: Record<string, string> = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', woff2: 'font/woff2', svg: 'image/svg+xml', json: 'application/json' }
 /** Every file the page may load. Nothing else in the project can be fetched. */
 export const FILES: Record<string, string> = {
-  'index.html': 'web/index.html', 'style.css': 'web/style.css', 'icon.svg': 'web/icon.svg', 'app.js': 'web/app.ts', 'refs.js': 'src/refs.ts', 'report.js': 'src/report.ts', 'fetch.js': 'src/fetch.ts',
+  'index.html': 'web/index.html', 'style.css': 'web/style.css', 'icon.svg': 'web/icon.svg', 'app.js': 'web/app.ts', 'start.js': 'web/start.js', 'refs.js': 'src/refs.ts', 'report.js': 'src/report.ts', 'fetch.js': 'src/fetch.ts',
   'serif.woff2': 'web/serif.woff2', 'sans.woff2': 'web/sans.woff2',
 }
 
