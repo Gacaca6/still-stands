@@ -28,8 +28,9 @@ mkdir -p ~/.meko
 grep -qs call_home ~/.meko/config.toml || printf '[call_home]\nenabled = false\n' >> ~/.meko/config.toml
 "$MEKO" start >/dev/null
 echo "Waiting for Meko..."
-for _ in $(seq 1 90); do "$MEKO" status --verbose 2>&1 | grep -q 'Context engine: ready' && break; sleep 1; done
-"$MEKO" status --verbose 2>&1 | grep -q 'Context engine: ready' || { echo "Meko did not become ready. See: $MEKO logs"; exit 1; }
+ready() { local s; s=$("$MEKO" status --verbose 2>&1) || true; [[ $s == *"Context engine: ready"* ]]; }
+for _ in $(seq 1 90); do ready && break; sleep 1; done
+ready || { echo "Meko did not become ready. See: $MEKO logs"; exit 1; }
 MEKO_TOKEN=$("$MEKO" token); export MEKO_TOKEN
 case "${1:-}" in
   test) exec node --test "app/test/*.test.ts" ;;
