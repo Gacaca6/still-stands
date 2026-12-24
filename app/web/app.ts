@@ -1,6 +1,7 @@
 import type { Answer, Check, State } from '../src/state.ts'
 import type { Source } from '../src/refs.ts'
-import { checkRefs, findRefs, verdictOn } from '../src/refs.ts'
+import { verdictOn } from '../src/refs.ts'
+import { checkText, NONE, TooMany } from '../src/written.ts'
 import { patientFetch } from '../src/fetch.ts'
 import { day, doiUrl, reportHtml, standing, STANDING } from '../src/report.ts'
 
@@ -22,7 +23,7 @@ function svg(tag: string, attrs: Record<string, string | number>, text?: string)
 const paper = (doi: string, text = doi) => el('a', { href: doiUrl(doi), target: '_blank', rel: 'noopener' }, text)
 
 /* Two ways to run: with a live Meko behind the page, or from a recorded run when the page is hosted on its own. */
-interface Backend { start(): Promise<State>; next(): Promise<State>; check(text: string): Promise<State>; restart(): Promise<State>; note: string }
+interface Backend { start(): Promise<State>; next(): Promise<State>; check(text: string, step?: (done: number, of: number) => void): Promise<State>; restart(): Promise<State>; note: string }
 
 function live(): Backend {
   const KEY = 'still-stands-workspace'
@@ -52,18 +53,16 @@ function recorded(): Backend {
     start: async () => {
       try { run = await (await patientFetch(new URL('recorded.json', location.href).href, 700, 5)).json() }
       catch { throw new Error('The recorded run did not load. Check your connection and try again.') }
-      self.note = `This page replays a real run of the agents, recorded on ${day(run.on)}. Checking your own answer is live: your browser asks the official records directly, and the text you paste stays on your device. To run the agents yourself, open the project on GitHub.`
+      self.note = `This page replays a real run of the agents, recorded on ${day(run.on)}. Checking your own answer is live: your browser asks the official records directly. Only the links and the written references are sent to them, never the rest of your text. To run the agents yourself, open the project on GitHub.`
       return now()
     },
     next: async () => { at = Math.min(at + 1, run.states.length - 1); return now() },
     restart: async () => { at = 0; return now() },
-    check: async (text) => {
-      const refs = findRefs(text)
-      if (!refs.length) throw new Error('We found no papers in that text. Include the DOI, PubMed or PMC links the answer cites.')
-      if (refs.length > 40) throw new Error(`That text cites ${refs.length} papers. Check up to 40 at a time.`)
+    check: async (text, step) => {
       let sources: Source[]
-      try { sources = await checkRefs(refs, (url) => patientFetch(url, 700, 5)) }
-      catch { throw new Error('The official records did not answer. Wait a moment and try again.') }
+      try { sources = await checkText(text, (url) => patientFetch(url, 900, 6), undefined, step) }
+      catch (e) { if (e instanceof TooMany) throw e; throw new Error('The official records did not answer. Wait a moment and try again.') }
+      if (!sources.length) throw new Error(NONE)
       checks = [{ at: new Date().toISOString(), text, verdict: verdictOn(sources), sources }, ...checks]
       return now()
     },
@@ -74,7 +73,7 @@ function recorded(): Backend {
 const backend = document.body.dataset.mode === 'recorded' ? recorded() : live()
 let state: State | null = null, agent = 'all'
 
-const TAG: Record<Source['status'], string> = { withdrawn: 'Withdrawn', concern: 'Concerns raised', clear: 'Not withdrawn', unknown: 'Not found' }
+const TAG: Record<Source['status'], string> = { withdrawn: 'Withdrawn', concern: 'Concerns raised', clear: 'Not withdrawn', unknown: 'Not found', mismatch: 'Check the link' }
 const ago = (a: Answer, doi: string) => a.evidence.find((e) => e.doi === doi)
 
 function weights(a: Answer): HTMLElement {
@@ -141,10 +140,10 @@ function card(a: Answer, fresh: boolean): HTMLElement {
 }
 
 function checkCard(c: Check): HTMLElement {
-  const worst = (['withdrawn', 'concern', 'unknown', 'clear'] as const).find((s) => c.sources.some((x) => x.status === s))!
-  return el('article', { class: 'card' }, el('span', { class: `tag ${worst}` }, worst === 'withdrawn' ? 'Do not rely on this yet' : worst === 'concern' ? 'Read the notice first' : worst === 'unknown' ? 'Some papers not found' : 'No withdrawals found'), el('p', { class: 'say' }, c.verdict),
+  const worst = (['withdrawn', 'concern', 'mismatch', 'unknown', 'clear'] as const).find((s) => c.sources.some((x) => x.status === s))!
+  return el('article', { class: 'card' }, el('span', { class: `tag ${worst}` }, worst === 'withdrawn' ? 'Do not rely on this yet' : worst === 'concern' ? 'Read the notice first' : worst === 'mismatch' ? 'A link leads elsewhere' : worst === 'unknown' ? 'Some papers not found' : 'No withdrawals found'), el('p', { class: 'say' }, c.verdict),
     el('ul', { class: 'sources' }, ...c.sources.map((s) => el('li', {}, el('span', {}, el('span', { class: `tag ${s.status}` }, `${TAG[s.status]}${s.on ? ` ${day(s.on)}` : ''}`)),
-      el('span', {}, s.title ?? s.cited), el('span', { class: 'fine' }, s.doi ? paper(s.doi) : 'No DOI found', s.notice ? ' · ' : null, s.notice ? paper(s.notice, 'Official notice') : null, s.fromMemory ? ' · Known from a lesson another agent shared' : null)))))
+      el('span', {}, s.title ?? s.cited), el('span', { class: 'fine' }, s.doi ? paper(s.doi) : 'No official record found', s.notice ? ' · ' : null, s.notice ? paper(s.notice, 'Official notice') : null, s.fromMemory ? ' · Known from a lesson another agent shared' : null, s.byTitle ? ' · Found by its title' : null, s.wrongLink ? ` · The link given (${s.wrongLink}) leads somewhere else` : null, s.status === 'mismatch' ? ' · The link leads to this paper, not the one named' : null)))))
 }
 
 const NAMES: Record<string, string> = { reader: 'Reader', analyst: 'Analyst', watcher: 'Watcher', corrector: 'Corrector', checker: 'Checker' }
@@ -198,10 +197,10 @@ restart.onclick = async () => { await act(restart, 'Starting again…', $('case-
 $('check-form').onsubmit = async (e) => {
   e.preventDefault()
   if (!text.value.trim()) { $('check-error').textContent = 'Paste an answer first, or try the example.'; $('check-error').hidden = false; text.focus(); return }
-  if (await act($<HTMLButtonElement>('check-button'), 'Checking the official records…', $('check-error'), () => backend.check(text.value))) $('checks').firstElementChild?.scrollIntoView({ block: 'nearest' })
+  if (await act($<HTMLButtonElement>('check-button'), 'Checking the official records…', $('check-error'), () => backend.check(text.value, (done, of) => { $('check-button').textContent = `Checked ${done} of ${of} papers…` }))) $('checks').firstElementChild?.scrollIntoView({ block: 'nearest' })
 }
 $('sample').onclick = () => {
-  text.value = 'Example answer from a chatbot: Vaginal progesterone lowers the chance of an early birth in twin pregnancies with a short cervix. The benefit was seen in a randomised trial of 224 women (https://doi.org/10.1007/s00404-015-3767-1) and supported by an earlier trial in high-risk pregnancies (https://doi.org/10.1007/s00404-009-1351-2). A multicentre trial found no clear benefit in twins overall (https://doi.org/10.1002/uog.9093).'
+  text.value = 'Example answer from a chatbot: Vaginal progesterone lowers the chance of an early birth in twin pregnancies with a short cervix.\n\nSources:\n1. El-Refaie W, et al. Vaginal progesterone for prevention of preterm labor in asymptomatic twin pregnancies with sonographic short cervix. Arch Gynecol Obstet, 2016.\n2. An earlier trial in high-risk pregnancies: https://doi.org/10.1007/s00404-009-1351-2\n3. A trial that found no clear benefit in twins overall: https://doi.org/10.1002/uog.9093'
   text.focus()
 }
 $('report').onclick = () => { if (state) window.open(URL.createObjectURL(new Blob([reportHtml(state)], { type: 'text/html' })), '_blank') }

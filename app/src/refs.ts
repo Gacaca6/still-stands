@@ -2,13 +2,14 @@
 export type Ref = { doi: string } | { pmid: string } | { pmcid: string }
 export interface Update { type: string; DOI: string; source?: string; updated: { 'date-parts': number[][] } }
 export interface Notice { notice: string; on: string; source: string }
-export interface Record_ { doi: string; title: string; updates: Update[] }
+export interface Record_ { doi: string; title: string; updates: Update[]; authors: string[] }
 export interface Source {
   cited: string; doi: string | null; title: string | null
-  status: 'withdrawn' | 'concern' | 'clear' | 'unknown'
-  on?: string; notice?: string; fromMemory?: boolean
+  status: 'withdrawn' | 'concern' | 'clear' | 'unknown' | 'mismatch'
+  on?: string; notice?: string; fromMemory?: boolean; byTitle?: boolean; wrongLink?: string
 }
-type Fetch = (url: string) => Promise<Response>
+export type Fetch = (url: string) => Promise<Response>
+export type Known = (doi: string) => Promise<(Notice & { title?: string }) | null>
 
 export const cleanDoi = (text: string) => {
   let doi = text.toLowerCase().replace(/[.,;:'"\u201d\u2019*_>\]}]+$/, '')
@@ -43,7 +44,7 @@ function firstOf(all: Update[], types: string[], asOf = '9999'): Notice | null {
   })).filter((w) => w.on <= asOf).sort((a, b) => a.on.localeCompare(b.on))[0] ?? null
 }
 
-const plain = (s: string) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
+export const plain = (s: string) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
 
 const FEW = 10
 
@@ -52,11 +53,11 @@ export async function crossref(dois: string[], get: Fetch): Promise<Map<string, 
   const out = new Map<string, Record_>()
   // Crossref answers for one paper in under a second and for a list in up to ten, so a short list is asked one by one.
   const odd = dois.filter((d) => dois.length <= FEW || d.includes(',')), simple = dois.filter((d) => !odd.includes(d))
-  const keep = (m: { DOI: string; title?: string[]; 'updated-by'?: Update[] }) =>
-    out.set(m.DOI.toLowerCase(), { doi: m.DOI.toLowerCase(), title: plain(m.title?.[0] ?? m.DOI), updates: m['updated-by'] ?? [] })
+  const keep = (m: { DOI: string; title?: string[]; author?: { family?: string }[]; 'updated-by'?: Update[] }) =>
+    out.set(m.DOI.toLowerCase(), { doi: m.DOI.toLowerCase(), title: plain(m.title?.[0] ?? m.DOI), updates: m['updated-by'] ?? [], authors: (m.author ?? []).flatMap((a) => a.family ?? []) })
   for (let i = 0; i < simple.length; i += 20) {
     const part = simple.slice(i, i + 20)
-    const url = `https://api.crossref.org/works?rows=${part.length}&select=DOI,title,updated-by&filter=${part.map((d) => `doi:${encodeURIComponent(d)}`).join(',')}`
+    const url = `https://api.crossref.org/works?rows=${part.length}&select=DOI,title,author,updated-by&filter=${part.map((d) => `doi:${encodeURIComponent(d)}`).join(',')}`
     ;((await (await get(url)).json()) as { message: { items: never[] } }).message.items.forEach(keep)
   }
   const one = async (d: string) => {
@@ -78,7 +79,7 @@ async function doisFor(refs: Ref[], get: Fetch): Promise<Map<string, string>> {
 }
 
 /** Looks up every paper a text cites. `known` answers from shared memory first, so a paper already found withdrawn is not looked up again. */
-export async function checkRefs(refs: Ref[], get: Fetch, known: (doi: string) => Promise<(Notice & { title?: string }) | null> = async () => null): Promise<Source[]> {
+export async function checkRefs(refs: Ref[], get: Fetch, known: Known = async () => null): Promise<(Source & { authors?: string[] })[]> {
   const ids = await doisFor(refs, get)
   const list = refs.map((r) => ({
     cited: 'doi' in r ? r.doi : 'pmid' in r ? `PMID ${r.pmid}` : r.pmcid,
@@ -92,18 +93,23 @@ export async function checkRefs(refs: Ref[], get: Fetch, known: (doi: string) =>
     if (memory) return { cited, doi, title: memory.title ?? null, status: 'withdrawn', on: memory.on, notice: memory.notice, fromMemory: true }
     const record = doi ? records.get(doi) : undefined
     if (!record) return { cited, doi, title: null, status: 'unknown' }
-    const gone = withdrawalIn(record.updates), worry = firstOf(record.updates, ['expression_of_concern'])
-    const hit = gone ?? worry
-    return { cited, doi, title: record.title, status: gone ? 'withdrawn' : worry ? 'concern' : 'clear', ...(hit && { on: hit.on, notice: hit.notice }) }
+    return { cited, doi, title: record.title, ...statusOf(record.updates), authors: record.authors }
   })
+}
+
+export function statusOf(updates: Update[]): Pick<Source, 'status' | 'on' | 'notice'> {
+  const gone = withdrawalIn(updates), worry = firstOf(updates, ['expression_of_concern']), hit = gone ?? worry
+  return { status: gone ? 'withdrawn' : worry ? 'concern' : 'clear', ...(hit && { on: hit.on, notice: hit.notice }) }
 }
 
 export function verdictOn(sources: Source[]): string {
   const n = (s: Source['status']) => sources.filter((x) => x.status === s).length
   const papers = (k: number) => `${k} ${k === 1 ? 'paper' : 'papers'}`
-  const missed = n('unknown') ? ` We could not find ${papers(n('unknown'))} in the official records, so check ${n('unknown') === 1 ? 'it' : 'them'} by hand.` : ''
+  const links = sources.filter((x) => x.status === 'mismatch' || x.wrongLink).length
+  const missed = `${n('unknown') ? ` We could not find ${papers(n('unknown'))} in the official records, so check ${n('unknown') === 1 ? 'it' : 'them'} by hand. AI tools sometimes invent papers.` : ''}${links ? ` ${links === 1 ? 'One link leads' : `${links} links lead`} to a different paper from the one named.` : ''}`
   if (n('withdrawn')) return `${n('withdrawn')} of ${papers(sources.length)} behind this answer ${n('withdrawn') === 1 ? 'has' : 'have'} been withdrawn. Do not rely on it until it has been worked out again without ${n('withdrawn') === 1 ? 'it' : 'them'}.${missed}`
   if (n('concern')) return `None is withdrawn, but the journal has raised concerns about ${papers(n('concern'))}. Read the notice before relying on this answer.${missed}`
   if (n('clear')) return `No withdrawals found for the ${papers(n('clear'))} we could check. This does not mean the answer is right, only that these papers still stand.${missed}`
-  return `We could not find any of these in the official records. Check the links.`
+  if (links) return missed.trim()
+  return `We could not find any of these in the official records. Check them by hand: AI tools sometimes invent papers.`
 }

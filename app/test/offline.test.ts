@@ -4,6 +4,7 @@ import { patientFetch } from '../src/fetch.ts'
 import { whyNot } from '../src/check.ts'
 import { rowsOf } from '../src/source.ts'
 import { checkRefs, cleanDoi, crossref, findRefs, verdictOn, withdrawalIn, type Update } from '../src/refs.ts'
+import { checkText, elsewhere, pieces, readWritten, TooMany } from '../src/written.ts'
 import { loadCases, loadReadings, type Trial } from '../src/case.ts'
 import { pool } from '../src/stats/pool.ts'
 import type { Study } from '../src/stats/types.ts'
@@ -131,4 +132,48 @@ test('the site serves its own files as plain JavaScript, and nothing else', asyn
   assert.ok(!/\.ts'/.test(js)); assert.ok(js.includes("from './refs.js'"))
   for (const name of ['../package.json', 'package.json', 'src/meko.ts', '__proto__', 'constructor']) assert.equal(await siteFile(name, 'live'), null, name)
   assert.match(String((await siteFile('', 'recorded'))!.data), /data-mode="recorded"/)
+})
+
+const gone = (y: number) => [{ type: 'retraction', DOI: '10.9/notice', source: 'retraction-watch', updated: { 'date-parts': [[y, 2, 6]] } }]
+const work = (DOI: string, title: string, family: string, year: number, more = {}) => ({ DOI, title: [title], author: [{ family }], issued: { 'date-parts': [[year]] }, 'container-title': ['The Lancet'], ...more })
+const ILEAL = 'Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children'
+const shelf = [work('10.1/letter', ILEAL, 'Sabra', 1998), work('10.1/notice', `Retraction\u2014${ILEAL}`, 'The Editors', 2010), work('10.1/study', `RETRACTED: ${ILEAL}`, 'Wakefield', 1998, { 'updated-by': gone(2010) }),
+  work('10.1/two', 'Long-term mortality of hematology patients admitted to intensive care', 'Garcia Gigorro', 2015),
+  work('10.1/other', 'Prevention of preterm delivery in twin gestations: a randomized trial', 'Rode', 2011)]
+const library = async (url: string) => {
+  const one = url.match(/works\/([^?]+)$/)
+  if (!one) return new Response(JSON.stringify({ message: { items: shelf } }))
+  const hit = shelf.find((w) => w.DOI === decodeURIComponent(one[1]))
+  if (!hit) throw new Error('api.crossref.org: HTTP 404')
+  return new Response(JSON.stringify({ message: hit }))
+}
+const brief = async (text: string) => (await checkText(text, library)).map((s) => [s.doi, s.status])
+test('a paper named without a link is found by its title, and a letter with the same title is not mistaken for it', async () => {
+  assert.deepEqual(await brief(`1. Wakefield AJ, et al. ${ILEAL}. The Lancet. 1998.`), [['10.1/study', 'withdrawn']])
+  assert.deepEqual(await brief(`- Sabra A, Bellanti JA. ${ILEAL}. The Lancet, 1998`), [['10.1/letter', 'clear']])
+  assert.deepEqual(await brief(`- **${ILEAL}** (The Lancet, 1998)`), [['10.1/study', 'withdrawn']], 'with no author named, the withdrawn one is shown')
+  assert.deepEqual(await brief('- **Long-term mortality of hematology patients admitted to intensive care** – Garcia Gigorro et al. (2015)'), [['10.1/two', 'clear']], 'a surname of two words')
+  assert.deepEqual(await brief('Garcia Gigorro, R. B., & Others, C. (2015). Long-term mortality of hematology patients admitted to intensive care. The Lancet, 1(2), 3-4.'), [['10.1/two', 'clear']])
+  assert.deepEqual(await brief('van der Berg TA, et al. A paper nobody has ever written about anything. 2019.'), [[null, 'unknown']])
+})
+test('an invented paper is reported as not found, not as fine', async () => {
+  const out = await checkText('1. Okafor TB, et al. Sublingual turmeric for the rapid reversal of diabetes in adults. The Lancet. 2021.', library)
+  assert.deepEqual([out.length, out[0].status, out[0].doi], [1, 'unknown', null]); assert.match(verdictOn(out), /invent/)
+  assert.deepEqual(await brief(`1. Okafor TB, et al. ${ILEAL}. The Lancet. 1998.`), [[null, 'unknown']], 'a real title with the wrong author')
+})
+test('a link that leads to another paper is caught, and the named paper is checked instead', async () => {
+  const [s] = await checkText(`1. Wakefield AJ, et al. ${ILEAL}. The Lancet. 1998. https://doi.org/10.1/other`.replace('10.1/other', '10.1234/none'), library)
+  assert.deepEqual([s.doi, s.status, s.wrongLink], ['10.1/study', 'withdrawn', '10.1234/none'])
+  assert.equal(elsewhere(readWritten('Okafor TB, et al. Turmeric and blood sugar. 2021.')!, 'Prevention of preterm delivery in twin gestations', ['Rode']), true)
+  assert.equal(elsewhere(readWritten('Rode L, et al. A study of twins. 2011.')!, 'Prevention of preterm delivery in twin gestations', ['Rode']), false)
+})
+test('a sentence that mentions a paper already in the list is not counted again', async () => {
+  assert.deepEqual(await brief(`A study raised this first (Wakefield et al., 1998).\n\n1. Wakefield AJ, et al. ${ILEAL}. The Lancet. 1998.`), [['10.1/study', 'withdrawn']])
+})
+test('ordinary writing is not taken for a reference, and hostile text is quick', async () => {
+  for (const t of ['', 'Drink water.', 'In 2020 the clinic opened a second building near the river for new patients.', '- Take one tablet a day', '\u0000'.repeat(50)]) assert.deepEqual(await brief(t), [], t)
+  await assert.rejects(checkText(Array.from({ length: 41 }, (_, i) => `${i}. Smith AB, et al. A title about something number ${i}. 2020.`).join('\n'), library), TooMany)
+  const before = Date.now()
+  for (const t of ['A'.repeat(50_000), 'Smith A. '.repeat(10_000), '"'.repeat(20_000), '1. A '.repeat(10_000), 'et al '.repeat(10_000), "O'".repeat(20_000)]) pieces(t).slice(0, 2000).forEach(readWritten)
+  assert.ok(Date.now() - before < 2000, `took ${Date.now() - before} ms`)
 })

@@ -32,7 +32,7 @@ The agents never talk to each other. They only share a Meko datapack.
 | Analyst | Looks up the findings, checks that none is missing, and combines them into an answer. |
 | Watcher | Checks every paper against its official Crossref and Retraction Watch record. |
 | Corrector | Traces a withdrawn paper to every answer that used it, and works each one out again. |
-| Checker | Checks the papers behind an answer that someone pastes in. |
+| Checker | Checks the papers behind an answer that someone pastes in, by link or by title. It also reports papers it can't find and links that lead to a different paper. |
 
 The AI never does the arithmetic and never writes a conclusion. In the run you see on the page it misread one trial of 18 (Fonseca, 9/13 instead of 3/11). The check caught it, the second reading was right, and the audit trail shows both.
 
@@ -75,6 +75,7 @@ The first start downloads Meko (about 150 MB) and checks it against its publishe
 
 - It recalculates the two cases in this project. For an answer you paste in, it checks the papers but doesn't redo the calculation.
 - Figure 3 of the twins review is a picture, so we typed its rows out. The AI reads the typed rows.
+- A paper named without a link is matched by its title and author. A title that was reworded or translated is reported as not found, so check it by hand. In our last check, 47 of 48 papers drawn at random (half of them withdrawn) were found by title, and none was matched to the wrong paper (`node tools/title-check.ts`).
 - "Not withdrawn" doesn't mean a study is right.
 - The hosted page replays a recorded run. Its paste box is live. To see the agents work live, run the project.
 - **This is not medical advice.**

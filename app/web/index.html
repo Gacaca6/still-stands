@@ -37,11 +37,11 @@
 
 <section id="check" tabindex="-1">
   <h2>Check an answer you have</h2>
-  <p class="intro">Paste an answer from any AI tool, with the links or DOIs it cites. We look up every paper in the official records and tell you which ones have been withdrawn.</p>
+  <p class="intro">Paste an answer from any AI tool, with the sources it gives. We look up every paper in the official records and tell you which have been withdrawn, which we can’t find, and which links lead to a different paper.</p>
   <form id="check-form">
     <label for="text">The answer, with its sources</label>
-    <textarea id="text" rows="7" aria-describedby="text-help" placeholder="Paste the answer here. DOIs, PubMed links and PMC links all work."></textarea>
-    <p class="help" id="text-help">Please leave out names and patient details.</p>
+    <textarea id="text" rows="7" aria-describedby="text-help" placeholder="Paste the answer here. Links work, and so do references written out with a title."></textarea>
+    <p class="help" id="text-help">Please leave out patient details. Only the links and written references are looked up.</p>
     <div class="row"><button type="submit" id="check-button">Check the sources</button><button type="button" class="quiet" id="sample">Try an example</button></div>
     <p class="error" id="check-error" role="alert" hidden></p>
   </form>

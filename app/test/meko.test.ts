@@ -35,7 +35,7 @@ test('the Analyst refuses to answer when a trial is missing', { skip }, async ()
 })
 
 const events: Record<string, [number, number, number]> = { '10.21203/rs.3.rs-100956/v1': [2021, 7, 15], '10.1007/s00404-015-3767-1': [2021, 7, 27], '10.1007/s00404-009-1351-2': [2024, 7, 24] }
-const lookup: Lookup = async (dois) => new Map(dois.map((doi) => [doi, { doi, title: doi, updates: events[doi] ? [{ type: 'retraction', DOI: '10.9/notice', updated: { 'date-parts': [events[doi]] } }] : [] }]))
+const lookup: Lookup = async (dois) => new Map(dois.map((doi) => [doi, { doi, authors: [], title: doi, updates: events[doi] ? [{ type: 'retraction', DOI: '10.9/notice', updated: { 'date-parts': [events[doi]] } }] : [] }]))
 const TWINS = 'twins/all', ALL = 'ivermectin/all', LOW = 'ivermectin/low-risk'
 
 test('the whole story: three withdrawals, one at a time', { skip }, async () => {
